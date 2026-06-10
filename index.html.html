@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>PDA — Parentheses Checker</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a08;--bg2:#111110;--bg3:#191917;--card:#161614;
+  --border:rgba(255,240,200,0.08);--border2:rgba(255,240,200,0.15);
+  --amber:#f5a623;--amber2:#e8901a;--amber-bg:rgba(245,166,35,0.10);--amber-b:rgba(245,166,35,0.22);
+  --teal:#2dd4bf;--teal-bg:rgba(45,212,191,0.09);--teal-b:rgba(45,212,191,0.22);
+  --coral:#ff6b6b;--coral-bg:rgba(255,107,107,0.09);--coral-b:rgba(255,107,107,0.20);
+  --cream:#f5f0e8;--text:#e8e4d8;--text2:#8a8578;--text3:#4a4740;
+  --mono:'DM Mono',monospace;--sans:'DM Sans',sans-serif;--display:'Syne',sans-serif;--r:16px;
+}
+html{font-size:16px}
+body{
+  font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;padding:0 0 5rem;
+  background-image:
+    radial-gradient(ellipse 70% 40% at 50% -5%,rgba(245,166,35,0.12) 0%,transparent 70%),
+    radial-gradient(ellipse 40% 30% at 90% 60%,rgba(45,212,191,0.07) 0%,transparent 60%);
+}
+.hero{text-align:center;padding:4rem 1.5rem 2.5rem}
+.hero-tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:var(--amber);margin-bottom:20px;opacity:0.85}
+.hero h1{font-family:var(--display);font-size:clamp(36px,7vw,68px);font-weight:800;letter-spacing:-0.04em;line-height:1.0;color:var(--cream);margin-bottom:14px}
+.hero h1 .o{color:var(--amber)}
+.hero h1 .c{color:var(--teal)}
+.hero-desc{font-family:var(--mono);font-size:13px;color:var(--text2);letter-spacing:0.04em}
+.wrap{max-width:760px;margin:0 auto;padding:0 1.25rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1.4rem 1.6rem;margin-bottom:12px;position:relative}
+.card::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;border-radius:var(--r) var(--r) 0 0;background:linear-gradient(90deg,transparent,rgba(255,240,180,0.10),transparent);pointer-events:none}
+.input-row{display:flex;gap:10px}
+.paren-input{flex:1;background:var(--bg);border:1px solid var(--border2);border-radius:12px;padding:15px 20px;font-size:24px;font-family:var(--mono);font-weight:500;letter-spacing:0.12em;color:var(--cream);outline:none;transition:border-color 0.2s,box-shadow 0.2s;min-width:0;caret-color:var(--amber)}
+.paren-input::placeholder{color:var(--text3);font-size:15px;letter-spacing:0.02em;font-weight:400}
+.paren-input:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(245,166,35,0.12)}
+.run-btn{background:var(--amber);color:#0a0a08;border:none;border-radius:12px;padding:15px 26px;font-size:14px;font-weight:700;font-family:var(--display);letter-spacing:0.04em;cursor:pointer;white-space:nowrap;transition:background 0.15s,transform 0.1s}
+.run-btn:hover{background:var(--amber2)}.run-btn:active{transform:scale(0.97)}
+.pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.pill-label{font-size:12px;color:var(--text3);font-family:var(--mono)}
+.pill{background:transparent;border:1px solid var(--border2);border-radius:20px;padding:4px 14px;font-size:13px;font-family:var(--mono);color:var(--text2);cursor:pointer;transition:all 0.15s}
+.pill:hover{background:var(--amber-bg);border-color:var(--amber-b);color:var(--amber)}
+#banner{display:none;align-items:center;gap:18px;padding:1.3rem 1.6rem;border-radius:var(--r);margin-bottom:12px;border:1px solid transparent;animation:pop 0.3s cubic-bezier(0.34,1.56,0.64,1)}
+#banner.ok{background:var(--teal-bg);border-color:var(--teal-b)}
+#banner.no{background:var(--coral-bg);border-color:var(--coral-b)}
+@keyframes pop{from{transform:translateY(8px) scale(0.96);opacity:0}to{transform:none;opacity:1}}
+.b-glyph{font-size:42px;line-height:1;font-family:var(--display);font-weight:800}
+.ok .b-glyph{color:var(--teal)}.no .b-glyph{color:var(--coral)}
+.b-verdict{font-family:var(--display);font-size:22px;font-weight:700;letter-spacing:-0.02em}
+.ok .b-verdict{color:var(--teal)}.no .b-verdict{color:var(--coral)}
+.b-reason{font-size:13px;color:var(--text2);font-family:var(--mono);margin-top:3px;line-height:1.5}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+@media(max-width:520px){.two-col{grid-template-columns:1fr}}
+.slabel{font-family:var(--mono);font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--text3);margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.slabel em{font-style:normal;text-transform:none;letter-spacing:0;font-size:11px;color:var(--text3)}
+.token-row{display:flex;gap:5px;flex-wrap:wrap;min-height:46px;align-items:center;justify-content:center}
+.tok{width:37px;height:37px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:19px;font-weight:500;background:var(--bg3);border:1px solid var(--border);color:var(--text3);transition:all 0.18s}
+.tok.push{background:var(--teal-bg);border-color:var(--teal-b);color:var(--teal)}
+.tok.pop{background:var(--amber-bg);border-color:var(--amber-b);color:var(--amber)}
+.tok.err{background:var(--coral-bg);border-color:var(--coral-b);color:var(--coral)}
+.ph{font-size:12px;color:var(--text3);font-family:var(--mono)}
+.stack-wrap{display:flex;flex-direction:column;align-items:center;min-height:140px;justify-content:flex-end}
+.stack-col{display:flex;flex-direction:column-reverse;gap:5px;align-items:center;flex:1;justify-content:flex-start;width:100%}
+.slot{width:50px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:17px;font-weight:500;background:var(--amber-bg);border:1px solid var(--amber-b);color:var(--amber);animation:slotIn 0.2s cubic-bezier(0.34,1.56,0.64,1)}
+@keyframes slotIn{from{transform:scale(0.5) translateY(-6px);opacity:0}to{transform:none;opacity:1}}
+.s-base{width:66px;height:2px;background:var(--text3);border-radius:2px;margin-top:7px;opacity:0.4}
+.s-empty{font-size:12px;color:var(--text3);font-family:var(--mono);text-align:center;padding:1.5rem 0}
+.steps{max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;scrollbar-width:thin;scrollbar-color:rgba(245,166,35,0.2) transparent}
+.step{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:9px;background:var(--bg3);border:1px solid var(--border);font-size:13px;animation:fadeSlide 0.15s ease}
+@keyframes fadeSlide{from{opacity:0;transform:translateX(-5px)}to{opacity:1;transform:none}}
+.sn{font-family:var(--mono);font-size:11px;color:var(--text3);min-width:20px;text-align:right}
+.sc{font-family:var(--mono);font-size:17px;font-weight:500;width:22px;text-align:center}
+.st{font-family:var(--sans);color:var(--text2);flex:1;font-size:13px}
+.sa{font-size:13px}
+.step.push .sc{color:var(--teal)}.step.pop .sc{color:var(--amber)}.step.err .sc{color:var(--coral)}
+.h-grid{display:flex;flex-direction:column;gap:6px}
+.h-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);cursor:pointer;transition:border-color 0.15s,background 0.15s}
+.h-item:hover{border-color:var(--border2);background:var(--bg2)}
+.hbadge{font-family:var(--mono);font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;min-width:68px;text-align:center}
+.hbadge.ok{background:var(--teal-bg);color:var(--teal)}.hbadge.no{background:var(--coral-bg);color:var(--coral)}
+.hstr{font-family:var(--mono);font-size:15px;color:var(--cream);flex:1;letter-spacing:0.06em}
+.htime{font-size:11px;color:var(--text3);font-family:var(--mono)}
+.no-h{font-size:12px;color:var(--text3);font-family:var(--mono);text-align:center;padding:1.5rem 0}
+.clr-btn{background:none;border:none;font-family:var(--mono);font-size:11px;color:var(--amber);cursor:pointer;opacity:0.7;transition:opacity 0.15s;letter-spacing:0.06em}
+.clr-btn:hover{opacity:1}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="hero-tag">pushdown automaton · automata theory</div>
+  <h1><span class="o">(</span> Balanced <span class="c">)</span><br>Checker</h1>
+  <p class="hero-desc">L = { w ∈ {(,)}* | w is balanced }</p>
+</div>
+<div class="wrap">
+  <div class="card">
+    <div class="input-row">
+      <input class="paren-input" id="inp" type="text" placeholder="type parentheses here…" maxlength="30" autocomplete="off" spellcheck="false"/>
+      <button class="run-btn" onclick="run()">RUN →</button>
+    </div>
+    <div class="pills">
+      <span class="pill-label">try →</span>
+      <button class="pill" onclick="load('((()))')">((()))</button>
+      <button class="pill" onclick="load('()()()')">()()() </button>
+      <button class="pill" onclick="load('(()(()))')">(()(()))</button>
+      <button class="pill" onclick="load('(()')">(()</button>
+      <button class="pill" onclick="load('())')">())</button>
+      <button class="pill" onclick="load('')">ε</button>
+    </div>
+  </div>
+  <div id="banner">
+    <div class="b-glyph" id="bGlyph"></div>
+    <div>
+      <div class="b-verdict" id="bVerdict"></div>
+      <div class="b-reason" id="bReason"></div>
+    </div>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div class="slabel">String trace <em id="trNote">—</em></div>
+      <div class="token-row" id="tokRow"><span class="ph">enter a string above</span></div>
+    </div>
+    <div class="card">
+      <div class="slabel">Stack <em id="sNote">empty</em></div>
+      <div class="stack-wrap">
+        <div class="stack-col" id="stackCol"><div class="s-empty">— empty —</div></div>
+        <div class="s-base"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="slabel">Transition log <em id="stepNote">—</em></div>
+    <div class="steps" id="stepList">
+      <div style="font-size:13px;color:var(--text3);font-family:var(--mono);text-align:center;padding:1rem">transitions will appear after you run a string</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="slabel">Last 5 inputs <button class="clr-btn" onclick="clearH()">CLEAR</button></div>
+    <div class="h-grid" id="hGrid"><div class="no-h">no checks yet</div></div>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let hist=[];
+function load(s){$('inp').value=s;$('inp').focus()}
+$('inp').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){run();return}
+  if(e.key.length===1&&!'()'.includes(e.key))e.preventDefault()
+})
+function run(){
+  const str=$('inp').value.replace(/\s/g,'');
+  const steps=[];let stack=[];let ok=true,reason='';
+  const ts=new Array(str.length).fill('n');
+  if(!str){
+    steps.push({n:'ε',c:'ε',t:'empty string — accepted (stack stays empty)',cls:'n'});
+  } else {
+    for(let i=0;i<str.length;i++){
+      const c=str[i];
+      if(c==='('){
+        stack.push('(');ts[i]='push';
+        steps.push({n:i+1,c:'(',t:`push ( → stack depth ${stack.length}`,cls:'push'});
+      } else {
+        if(!stack.length){
+          ok=false;ts[i]='err';
+          reason=`stack underflow at position ${i+1} — no matching ( for this )`;
+          steps.push({n:i+1,c:')',t:`POP — stack empty! no matching (`,cls:'err'});break;
+        } else {
+          stack.pop();ts[i]='pop';
+          steps.push({n:i+1,c:')',t:`pop ( from stack → depth ${stack.length}`,cls:'pop'});
+        }
+      }
+    }
+    if(ok&&stack.length){ok=false;reason=`${stack.length} unmatched ( remaining — stack not empty`}
+  }
+  render(str,ok,reason,steps,ts,[...stack]);
+  addH(str||'ε',ok);
+}
+function render(str,ok,reason,steps,ts,fs){
+  const ban=$('banner');
+  ban.className=ok?'ok':'no';ban.style.display='flex';
+  $('bGlyph').textContent=ok?'✓':'✗';
+  $('bVerdict').textContent=ok?'Accepted':'Rejected';
+  $('bReason').textContent=ok?`"${str||'ε'}" — stack empty, all brackets matched`:reason;
+  const tr=$('tokRow');
+  if(!str){
+    tr.innerHTML='<span class="ph" style="font-family:var(--mono);color:var(--text2)">ε (empty string)</span>';
+    $('trNote').textContent='0 chars';
+  } else {
+    tr.innerHTML=str.split('').map((c,i)=>`<div class="tok ${ts[i]}">${c}</div>`).join('');
+    $('trNote').textContent=`${str.length} char${str.length>1?'s':''}`;
+  }
+  const sc=$('stackCol');
+  if(!fs.length){
+    sc.innerHTML='<div class="s-empty">— empty —</div>';$('sNote').textContent='empty';
+  } else {
+    sc.innerHTML=fs.map((_,i)=>`<div class="slot" style="opacity:${(0.4+0.6*(i+1)/fs.length).toFixed(2)}">(</div>`).join('');
+    $('sNote').textContent=`${fs.length} item${fs.length>1?'s':''}`;
+  }
+  const sl=$('stepList');
+  const arrows={push:'↑',pop:'↓',err:'✗',n:'·'};
+  const ac={push:'var(--teal)',pop:'var(--amber)',err:'var(--coral)',n:'var(--text3)'};
+  if(!steps.length){
+    sl.innerHTML='<div style="font-size:13px;color:var(--text3);font-family:var(--mono);text-align:center;padding:1rem">no steps</div>';
+  } else {
+    sl.innerHTML=steps.map(s=>`<div class="step ${s.cls}"><span class="sn">${s.n}</span><span class="sc">${s.c}</span><span class="st">${s.t}</span><span class="sa" style="color:${ac[s.cls]||'var(--text3)'}">${arrows[s.cls]||'·'}</span></div>`).join('');
+    sl.scrollTop=sl.scrollHeight;
+  }
+  $('stepNote').textContent=`${steps.length} transition${steps.length!==1?'s':''}`;
+}
+function addH(str,ok){
+  const t=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  hist.unshift({str,ok,t});if(hist.length>5)hist.pop();renderH();
+}
+function renderH(){
+  const hg=$('hGrid');
+  if(!hist.length){hg.innerHTML='<div class="no-h">no checks yet</div>';return}
+  hg.innerHTML=hist.map(h=>`<div class="h-item" onclick="rerun('${h.str}')"><span class="hbadge ${h.ok?'ok':'no'}">${h.ok?'accepted':'rejected'}</span><span class="hstr">${h.str}</span><span class="htime">${h.t}</span></div>`).join('');
+}
+function rerun(s){$('inp').value=s==='ε'?'':s;run()}
+function clearH(){hist=[];renderH()}
+</script>
+</body>
+</html>
